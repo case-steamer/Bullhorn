@@ -53,13 +53,35 @@ Produced by James Haining
 #include "XMLIO.h"
 #include "Driver.h"
 #include "MainWindow.h"
+#include <filesystem>
+#include <vector>
 #include <iostream>
 #include <stdexcept>
+#include "standalones.h"
 
 int main()
 {
     try
     {
+        /*
+        CODE TO LINE 82 IS FOR TESTING THE HASHING ALGORITHM
+        namespace fs = std::filesystem;
+        std::vector<fs::path> paths;
+        paths.push_back("test-assets/wine.mp3");
+        paths.push_back("test-assets/motorcycle.mp3");
+        paths.push_back("test-assets/train.mp3");
+        paths.push_back("test-assets/b0001.xml");
+        paths.push_back("test-assets/b0002.xml");
+        paths.push_back("test-assets/empty");
+
+        for (auto p : paths)
+        {
+            auto hash = hashes::getFileHash(p);
+            if (hash.has_value())
+                std::cout << hash.value() << std::endl;
+        }
+        */
+        
         XMLIO       xmlio;
         Driver      driver(xmlio);
         MainWindow  window(driver);

@@ -9,18 +9,30 @@
 
 namespace fs = std::filesystem;
 
-inline std::optional<std::string> getFileHash(fs::path file)
+namespace hashes
 {
-    std::ifstream binaryOpen(file, std::ios::binary);
-    if (!binaryOpen.is_open())
-        return;
-            
-    SHA256 pHash;
-    const char* binBuffer = binaryOpen.to_string();
-    int step = 6;
-    for (int i = 0; i < 64; i += step)
-        pHash.add(binBuffer + i; step);
-
-    return pHash;
+    inline std::optional<std::string> getFileHash(const fs::path& file)
+    {
+        std::ifstream binaryOpen(file, std::ios::binary);
+        if (!binaryOpen.is_open())
+            return std::nullopt;
+             
+        SHA256 pHash;
+        constexpr int bufferSize = 64 * 1024;
+        char binBuffer[bufferSize];
+        while (binaryOpen)
+        {
+            binaryOpen.read(binBuffer, sizeof binBuffer);
+            pHash.add(binBuffer, binaryOpen.gcount());
+        }
+    
+        if (binaryOpen.bad())
+            return std::nullopt;
+    
+    
+        std::string rHash = pHash.getHash();
+    
+        return rHash;
+    }
 }
 
