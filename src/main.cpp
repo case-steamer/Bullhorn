@@ -45,19 +45,21 @@ Produced by James Haining
     terminal using ffmpeg.
 */
 
+#include <filesystem>
+#include <vector>
+#include <iostream>
+#include <stdexcept>
+
 #include <SDL.h>
 #include <SDL_opengl.h>
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_opengl3.h"
+
+#include "standalones.h"
 #include "XMLIO.h"
 #include "Driver.h"
 #include "MainWindow.h"
-#include <filesystem>
-#include <vector>
-#include <iostream>
-#include <stdexcept>
-#include "standalones.h"
 
 int main()
 {
