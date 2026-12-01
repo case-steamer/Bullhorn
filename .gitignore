@@ -11,6 +11,7 @@ massif.out.*
 
 imgui.ini
 checklist.txt
+cleanup.txt
 sample-manifest.xml
 
 CMakeFiles/
