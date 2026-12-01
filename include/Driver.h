@@ -33,7 +33,8 @@ class Driver
         std::thread startPerform();
         void        refreshQueue();
         fs::path    activeBlockFile;
-        std::optional<Project>    activeProject;
+        std::optional<Project>                                      activeProject;
+        std::optional<std::vector<mediaAssetSeed>>   projectMediaAssets;
         void        addToActiveBlock(const fs::path& trackPath);
         void        removeTrackFromBlock(int index);
         void        removeBlockFromQueue();
