@@ -28,7 +28,7 @@ class XMLIO
         void        initBlock();
         void        initQueue();
         bool        readBlock(const fs::path& filepath);
-        Statii        readQueue(const fs::path& filepath);
+        Statii      readQueue(const fs::path& filepath);
         std::unique_ptr<tinyxml2::XMLDocument> buildBlock();
         std::unique_ptr<tinyxml2::XMLDocument> buildQueue();
         void        setTime(int hour, int minute);
