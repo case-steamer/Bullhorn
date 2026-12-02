@@ -1,7 +1,6 @@
 #include "XMLIO.h"
 #include "TimeParser.h"
 
-#include <cassert>
 #include <iostream>
 #include <iomanip>
 #include <sstream>
