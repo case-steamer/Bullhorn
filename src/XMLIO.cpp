@@ -160,6 +160,12 @@ XMLIO::Statii XMLIO::readQueue(const fs::path& filepath)
     return flag;
 }
 
+std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildMediaManifest()
+{
+    auto    doc             = std::make_unique<tinyxml2::XMLDocument>();
+    auto*   media           = doc->NewElement("media");
+}
+
 std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildBlock()
 {
     auto    doc = std::make_unique<tinyxml2::XMLDocument>();
