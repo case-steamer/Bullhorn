@@ -8,6 +8,7 @@
 
 #include "tinyxml2.h"
 
+#include "SpecialStructs.h"
 #include "Block.h"
 #include "Queue.h"
 
@@ -29,7 +30,9 @@ class XMLIO
         void        initQueue();
         bool        readBlock(const fs::path& filepath);
         Statii      readQueue(const fs::path& filepath);
-        std::unique_ptr<tinyxml2::XMLDocument> buildMediaManifest();
+        std::unique_ptr<tinyxml2::XMLDocument> buildMediaManifest(
+                const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
+                );
         std::unique_ptr<tinyxml2::XMLDocument> buildBlock();
         std::unique_ptr<tinyxml2::XMLDocument> buildQueue();
         void        setTime(int hour, int minute);

@@ -1,6 +1,7 @@
 #include "XMLIO.h"
 #include "TimeParser.h"
 
+#include <cassert>
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -160,10 +161,43 @@ XMLIO::Statii XMLIO::readQueue(const fs::path& filepath)
     return flag;
 }
 
-std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildMediaManifest()
+std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildMediaManifest(
+        const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
+        )
 {
     auto    doc             = std::make_unique<tinyxml2::XMLDocument>();
     auto*   media           = doc->NewElement("media");
+    for (const mediaAssetSeed& asset : driverDotProjectMediaAssetsValueOf)
+    {
+        auto* asset_entry = doc->NewElement("mediaAssetSeed");
+
+        //The next three lines will not compile in Windows.
+        //Fix this when we port to Windows.
+        auto* mediaSource = doc->NewElement("mediaSource");
+        mediaSource->SetText(asset.mediaSource.c_str());
+        asset_entry->InsertEndChild(mediaSource);
+
+        auto* mHash = doc->NewElement("machineHash");
+        mHash->SetText(asset.machineHash.c_str());
+        asset_entry->InsertEndChild(mHash);
+
+        auto* strippedFilename = doc->NewElement("strippedFilename");
+        strippedFilename->SetText(asset.strippedFilename.c_str());
+        asset_entry->InsertEndChild(strippedFilename);
+
+        auto* contentHash = doc->NewElement("contentHash");
+        contentHash->SetText(asset.contentHash.c_str());
+        asset_entry->InsertEndChild(contentHash);
+
+        auto* filename = doc->NewElement("filename");
+        filename->SetText(asset.filename.c_str());
+        asset_entry->InsertEndChild(filename);
+
+        media->InsertEndChild(asset_entry);
+    }
+
+    doc->InsertEndChild(media);
+    return doc;
 }
 
 std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildBlock()
