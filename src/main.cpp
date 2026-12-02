@@ -45,21 +45,45 @@ Produced by James Haining
     terminal using ffmpeg.
 */
 
+#include <filesystem>
+#include <vector>
+#include <iostream>
+#include <stdexcept>
+
 #include <SDL.h>
 #include <SDL_opengl.h>
 #include "imgui.h"
 #include "imgui_impl_sdl2.h"
 #include "imgui_impl_opengl3.h"
+
+#include "standalones.h"
 #include "XMLIO.h"
 #include "Driver.h"
 #include "MainWindow.h"
-#include <iostream>
-#include <stdexcept>
 
 int main()
 {
     try
     {
+        /*
+        CODE TO LINE 82 IS FOR TESTING THE HASHING ALGORITHM
+        namespace fs = std::filesystem;
+        std::vector<fs::path> paths;
+        paths.push_back("test-assets/wine.mp3");
+        paths.push_back("test-assets/motorcycle.mp3");
+        paths.push_back("test-assets/train.mp3");
+        paths.push_back("test-assets/b0001.xml");
+        paths.push_back("test-assets/b0002.xml");
+        paths.push_back("test-assets/empty");
+
+        for (auto p : paths)
+        {
+            auto hash = hashes::getFileHash(p);
+            if (hash.has_value())
+                std::cout << hash.value() << std::endl;
+        }
+        */
+        
         XMLIO       xmlio;
         Driver      driver(xmlio);
         MainWindow  window(driver);

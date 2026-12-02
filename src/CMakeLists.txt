@@ -1,5 +1,6 @@
 target_sources(Bullhorn PRIVATE
     main.cpp
+    standalones.cpp
     Driver.cpp
     TimeParser.cpp
     FileSysOp.cpp

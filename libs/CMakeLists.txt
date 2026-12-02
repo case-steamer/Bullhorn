@@ -22,18 +22,6 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(imgui)
 
-if(UNIX AND NOT APPLE)
-    find_package(PkgConfig REQUIRED)
-    pkg_check_modules(
-        FFMPEG REQUIRED IMPORTED_TARGET
-        libavformat
-        libavcodec
-        libswresample
-        libavutil
-    )
-    target_link_libraries(Bullhorn PkgConfig::FFMPEG)
-endif()
-
 target_sources(Bullhorn PRIVATE
     ${imgui_SOURCE_DIR}/imgui.cpp
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
@@ -52,3 +40,30 @@ target_include_directories(Bullhorn PRIVATE
 target_include_directories(Bullhorn PRIVATE ${SDL2_INCLUDE_DIRS})
 target_link_libraries(Bullhorn ${SDL2_LIBRARIES})
 target_link_libraries(Bullhorn OpenGL::GL)
+
+if(UNIX AND NOT APPLE)
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(
+        FFMPEG REQUIRED IMPORTED_TARGET
+        libavformat
+        libavcodec
+        libswresample
+        libavutil
+    )
+    target_link_libraries(Bullhorn PkgConfig::FFMPEG)
+endif()
+
+FetchContent_Declare(
+    hash-library
+    GIT_REPOSITORY  https://github.com/stbrumme/hash-library
+    GIT_TAG         hash_library_v8
+)
+
+FetchContent_MakeAvailable(hash-library)
+
+target_sources(Bullhorn PRIVATE
+    ${hash-library_SOURCE_DIR}/sha256.h
+    ${hash-library_SOURCE_DIR}/sha256.cpp
+)
+
+target_include_directories(Bullhorn PRIVATE ${hash-library_SOURCE_DIR})
