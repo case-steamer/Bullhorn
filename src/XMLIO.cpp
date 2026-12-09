@@ -37,6 +37,57 @@ void XMLIO::initQueue()
     queue = Queue{};
 }
 
+std::optional<std::vector<mediaAssetSeed>> XMLIO::readMediaManifest(const fs::path& manifestPath)
+{
+    manifestFailures.clear();
+    mediaManifest   manifest;
+    std::vector assets =   manifest.allAssets;
+    try
+    {
+        mediaAssetSeed seed;
+        tinyxml2::XMLDocument doc;
+        if (doc.LoadFile(manifestPath.c_str()) != tinyxml2::XML_SUCCESS)
+        {
+            auto fault = doc.ErrorStr();
+            throw std::runtime_error(fault);
+        }
+        auto* media_element = checkForElement(&doc, "media");
+        auto* MAS_element   = media_element->FirstChildElement("mediaAssetSeed");
+        while (MAS_element  != nullptr)
+        {
+            try
+            {
+                seed.mediaSource = textGetter(checkForElement(MAS_element, "mediaSource"));
+                seed.machineHash = textGetter(checkForElement(MAS_element, "machineHash"));
+                seed.strippedFilename = textGetter(checkForElement(MAS_element, "strippedFilename"));
+                seed.contentHash = textGetter(checkForElement(MAS_element, "contentHash"));
+                seed.filename = textGetter(checkForElement(MAS_element, "filename"));
+            }
+            catch (const std::exception& e)
+            {
+                failureCode fc;
+                fc.message = e.what();
+                fc.failurePath = manifestPath;
+                manifestFailures.push_back(fc);
+                return std::nullopt;
+            }
+            assets.push_back(seed);
+            MAS_element = MAS_element->NextSiblingElement("mediaAssetSeed");
+        }
+    }
+    catch(const std::exception& e)
+    {
+        failureCode fc;
+        fc.message = e.what();
+        fc.failurePath = manifestPath;
+        manifestFailures.push_back(fc);
+        return std::nullopt;
+    }
+    if (!assets.empty())
+        return assets;
+    return std::nullopt;
+}
+
 bool XMLIO::readBlock(const fs::path& filepath)
 {
     blockFailures.clear();

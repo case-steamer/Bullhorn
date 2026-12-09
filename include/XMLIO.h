@@ -24,10 +24,12 @@ class XMLIO
     public:
         enum Statii {GOOD, PARTIAL, FAILED};
         struct failureCode {std::string message; std::optional<fs::path> failurePath;};
+        std::vector<failureCode> manifestFailures;
         std::vector<failureCode> blockFailures;
         std::vector<failureCode> failureCodes;
         void        initBlock();
         void        initQueue();
+        std::optional<std::vector<mediaAssetSeed>> readMediaManifest(const fs::path& filepath);
         bool        readBlock(const fs::path& filepath);
         Statii      readQueue(const fs::path& filepath);
         std::unique_ptr<tinyxml2::XMLDocument> buildMediaManifest(
