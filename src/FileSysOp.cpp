@@ -98,10 +98,11 @@ std::optional<Project>    FileSysOp::createNewProject(const fs::path& root) cons
             auto mMStream = std::ofstream(candidate.mediaManifest);
             auto fStream = std::ofstream(candidate.queue);
 
-            if (fStream.is_open())
+            if (fStream.is_open() && mMStream.is_open())
+            {
                 fStream.close();
-            if (mMStream.is_open())
                 mMStream.close();
+            }
             else
             {
                 driver.pushMessage("Generation Failed.");

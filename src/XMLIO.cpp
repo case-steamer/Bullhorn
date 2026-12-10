@@ -83,9 +83,7 @@ std::optional<std::vector<mediaAssetSeed>> XMLIO::readMediaManifest(const fs::pa
         manifestFailures.push_back(fc);
         return std::nullopt;
     }
-    if (!assets.empty())
-        return assets;
-    return std::nullopt;
+    return assets;
 }
 
 bool XMLIO::readBlock(const fs::path& filepath)
@@ -213,7 +211,7 @@ XMLIO::Statii XMLIO::readQueue(const fs::path& filepath)
 
 std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildMediaManifest(
         const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
-        )
+        ) const
 {
     auto    doc             = std::make_unique<tinyxml2::XMLDocument>();
     auto*   media           = doc->NewElement("media");
@@ -332,7 +330,7 @@ void XMLIO::subtractBlock(const fs::path& filepath)
 void XMLIO::writeMediaManifest(
         const fs::path& filepath, 
         const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
-        )
+        ) const
 {
     auto doc_to_write = buildMediaManifest(driverDotProjectMediaAssetsValueOf);
     doc_to_write->SaveFile(filepath.c_str());
