@@ -205,6 +205,11 @@ void Toolbar::render()
                         {
                             const auto p = nuProjectBrowser.lastSelected/nuProjectContents;
                             driver.resetProject(p);
+                            driver.xmlio.writeMediaManifest(
+                                    driver.activeProject->mediaManifest, 
+                                    driver.projectMediaAssets.value()
+                                    );
+                            driver.xmlio.readMediaManifest(driver.activeProject->mediaManifest);
                             driver.xmlio.initQueue();
                             driver.xmlio.writeQueue(driver.activeProject->queue);
                             driver.xmlio.readQueue(driver.activeProject->queue);

@@ -43,6 +43,10 @@ class XMLIO
         void        subtractBlock(const fs::path& filepath);
         //void        addData(const float volume);
         //^Will bring this function back in eventually^
+        void        writeMediaManifest(
+                const fs::path& filepath,
+                const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
+                );
         void        writeBlock(const fs::path& filepath);
         void        writeQueue(const fs::path& filepath);
         Block& getBlock();

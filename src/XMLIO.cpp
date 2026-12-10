@@ -329,6 +329,15 @@ void XMLIO::subtractBlock(const fs::path& filepath)
         queue.allBlocks.erase(it);
 }
 
+void XMLIO::writeMediaManifest(
+        const fs::path& filepath, 
+        const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
+        )
+{
+    auto doc_to_write = buildMediaManifest(driverDotProjectMediaAssetsValueOf);
+    doc_to_write->SaveFile(filepath.c_str());
+}
+
 void XMLIO::writeBlock(const fs::path& filepath) 
 {
     auto doc_to_write = buildBlock();

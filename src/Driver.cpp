@@ -171,6 +171,7 @@ void Driver::removeBlockFromQueue()
 void Driver::resetProject(const Project& p)
 {
     activeProject.emplace(p);
+    projectMediaAssets.emplace();
     activeBlockFile.clear();
 }
 

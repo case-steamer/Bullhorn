@@ -95,10 +95,13 @@ std::optional<Project>    FileSysOp::createNewProject(const fs::path& root) cons
         {
             fs::create_directory(candidate.media);
             fs::create_directory(candidate.blocks);
+            auto mMStream = std::ofstream(candidate.mediaManifest);
             auto fStream = std::ofstream(candidate.queue);
 
             if (fStream.is_open())
                 fStream.close();
+            if (mMStream.is_open())
+                mMStream.close();
             else
             {
                 driver.pushMessage("Generation Failed.");
@@ -136,7 +139,7 @@ std::optional<Project>    FileSysOp::createNewProject(const fs::path& root) cons
 
 std::optional<Project> FileSysOp::loadProject(const fs::path& root) const
 {
-    bool members[3] = {false, false, false};
+    bool members[4] = {false, false, false, false};
 
     Project base = Project(root);
 
@@ -144,8 +147,10 @@ std::optional<Project> FileSysOp::loadProject(const fs::path& root) const
         members[0] = true;
     if (fs::exists(base.media))
         members[1] = true;
-    if (fs::exists(base.queue))
+    if (fs::exists(base.mediaManifest))
         members[2] = true;
+    if (fs::exists(base.queue))
+        members[3] = true;
 
     for (bool m : members)
     {
