@@ -1,6 +1,7 @@
 #include "TimeParser.h"
 #include "Driver.h"
 
+#include <cassert>
 #include <thread>
 #include <chrono>
 #include <iostream>
@@ -212,6 +213,17 @@ void Driver::publicTrigger()
     {
         pushMessage("No queue file loaded!");
     }
+}
+
+std::vector<std::string> Driver::serveContentHashes()
+{
+    assert(projectMediaAssets.has_value());
+    std::vector<std::string> contentHashes;
+    for (mediaAssetSeed m : projectMediaAssets.value())
+    {
+        contentHashes.push_back(m.contentHash);
+    }
+    return contentHashes;
 }
 
 void Driver::pushMessage(const std::string& message)
