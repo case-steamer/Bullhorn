@@ -5,10 +5,12 @@
 
 #include "Driver.h"
 #include "FileSysOp.h"
+#include "standalones.h"
 
 FileSysOp::FileSysOp(Driver& driver) : driver(driver)
 {
 }
+
 
 bool    FileSysOp::isValid(const fs::path& input) const
 {
@@ -78,6 +80,57 @@ std::optional<int>     FileSysOp::nextBlockID(const Queue& queue, char identifie
         }
     }
     return newID;
+}
+
+void    FileSysOp::bringInFile(const fs::path& input) const
+{
+    /*This function's name obfuscates its real purpose, which is copy file.
+    This name was chosen deliberately however, to avoid a visual naming conflict
+    with std::filesystem::copy_file.*/
+    auto fileHash = hashes::getFileHash(input);
+    if (!fileHash.has_value())
+    {
+        driver.pushMessage("Hashing failed! Could not copy file.");
+        return;
+    }
+    std::string workingHash = fileHash.value();
+    std::optional<std::string> prefix;
+    auto hashCollection = driver.serveContentHashes();
+    if (hashCollection.empty())
+        prefix.emplace(workingHash.substr(0, 6));
+    else
+        prefix = determineAssetPrefix(workingHash);
+    fs::path origin = driver.activeProject.value().homeDir;
+    try
+    {
+        if (prefix.has_value())
+        {
+            std::string dest = std::string(
+                    origin/"media"/prefix.value()
+                    ) + input.extension().string();
+            bool result = fs::copy_file(input, dest);
+            if (result)
+            {
+                driver.pushMessage("Copy successful!");
+                return;
+            }
+            else
+            {
+                driver.pushMessage("Copy failed for error: runtime copy error");
+                return;
+            }
+        }
+        else
+        {
+            driver.pushMessage("Copy failed for error: prefix has no value");
+            return;
+        }
+    }
+    catch (const std::runtime_error& e)
+    {
+        driver.pushMessage(e.what());
+        return;
+    }
 }
 
 void    FileSysOp::deleteFile(const fs::path& input)
@@ -165,4 +218,50 @@ std::optional<Project> FileSysOp::loadProject(const fs::path& root) const
 fs::path FileSysOp::getMediaPath() const
 {
     return mediaPath;
+}
+
+std::optional<std::string> FileSysOp::determineAssetPrefix(const std::string& contentHash) const
+{
+    int     baseline    = 6;
+    bool    isUnique    = false;
+    std::optional<std::string> rValue;
+    try
+    {
+        std::vector<std::string> hashes = driver.serveContentHashes();
+
+        while (!isUnique)
+        {
+            std::string prefix = contentHash.substr(0, baseline);
+            if (hashes.empty())
+                return prefix;
+            for (std::string h : hashes)
+            {
+                std::string workingStr = h.substr(0, baseline);
+                if (prefix == workingStr && prefix != contentHash)
+                {
+                    baseline++;
+                    break;
+                }
+                if (h == hashes.back() && prefix != workingStr)
+                {
+                    rValue.emplace(prefix);
+                    isUnique = true;
+                }
+                if (prefix == workingStr && prefix == contentHash)
+                {
+                    throw std::runtime_error(
+                            "function FileSysOp::determineAssetPrefix was called in error!"
+                            );
+                    break;
+                }
+            }
+        }
+        if (rValue.has_value())
+            return rValue;
+    }
+    catch (const std::exception& e)
+    {
+        driver.pushMessage(e.what());
+    }
+    return std::nullopt;
 }
