@@ -27,15 +27,8 @@ class FileSysOp
         fs::path getMediaPath() const;
 
     private:
-        /*It should be here noted that the baseline value for a file import prefix
-         * shall be 6; in the cpp file you will see the number 6 used several times,
-         * for just this purpose. To the uninitiated, this will look like I am using
-         * magic numbers; I am not, however. Due to the fact that iteration will
-         * happen while testing for an appropriate moderation of the file hash,
-         * it was deemed appropriate that the number 6 should not be stored here as
-         * a global variable.
-         */
         Driver& driver;
+        static constexpr int minPrefixLength = 6;
         fs::path mediaPath;
         std::optional<std::string> determineAssetPrefix(const std::string& contentHash) const;
 };

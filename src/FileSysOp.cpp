@@ -97,7 +97,7 @@ void    FileSysOp::bringInFile(const fs::path& input) const
     std::optional<std::string> prefix;
     auto hashCollection = driver.serveContentHashes();
     if (hashCollection.empty())
-        prefix.emplace(workingHash.substr(0, 6));
+        prefix.emplace(workingHash.substr(0, minPrefixLength));
     else
         prefix = determineAssetPrefix(workingHash);
     fs::path origin = driver.activeProject.value().homeDir;
@@ -222,7 +222,7 @@ fs::path FileSysOp::getMediaPath() const
 
 std::optional<std::string> FileSysOp::determineAssetPrefix(const std::string& contentHash) const
 {
-    int     baseline    = 6;
+    int     baseline    = minPrefixLength;
     bool    isUnique    = false;
     std::optional<std::string> rValue;
     try
@@ -236,7 +236,7 @@ std::optional<std::string> FileSysOp::determineAssetPrefix(const std::string& co
                 return prefix;
             for (std::string h : hashes)
             {
-                std::string workingStr = h.substr(0, baseline);
+                std::string workingStr = h.substr(0, baseline );
                 if (prefix == workingStr && prefix != contentHash)
                 {
                     baseline++;
