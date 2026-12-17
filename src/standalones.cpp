@@ -23,3 +23,4 @@ std::optional<std::string> hashes::getFileHash(const fs::path& file)
 
     return rHash;
 }
+

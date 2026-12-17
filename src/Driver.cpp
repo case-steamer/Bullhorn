@@ -1,5 +1,6 @@
 #include "TimeParser.h"
 #include "Driver.h"
+#include "standalones.h"
 
 #include <cassert>
 #include <thread>
@@ -145,14 +146,45 @@ std::thread Driver::startPerform()
     return      returnThread;
 }
 
-void Driver::addToActiveBlock(const fs::path& path)
+void Driver::addToActiveBlock(const fs::path& inputPath)
 {
-    if (activeBlockFile.empty())
-        return;
     Block::Track track;
-    track.filepath = path;
+    if (activeBlockFile.empty() || !activeProject.has_value())
+        return;
+
+    auto w_path = fs::canonical(inputPath); //fs::path
+    auto v_hashes = serveContentHashes(); //std::vector
+    auto w_hash = hashes::getFileHash(inputPath); //std::string
+
+    std::optional<int> pos;
+    for (std::string h : v_hashes)
+    {
+        if (h == w_hash)
+        {
+            pos.emplace(&h - v_hashes.data());
+            break;
+        }
+    }
+
+    if (!pos.has_value())
+    {
+        track.outputPath = systemAgent.bringInFile(inputPath).value();
+    }
+    else
+    {
+        std::string injectPath  = activeProject.value().media/projectMediaAssets.value()[pos.value()].filename;
+        fs::path    shot        = injectPath;
+        track.outputPath        = systemAgent.bringInFile(injectPath).value();
+    }
+
     xmlio.getBlock().allTracks.push_back(track);
     xmlio.writeBlock(activeBlockFile);
+
+    mediaAssetSeed seed;
+    seed.mediaSource = track.filepath;
+    seed.strippedFilename = track.filepath.stem();
+    seed.contentHash = w_hash.value();
+    seed.filename = track.outputPath;
 }
 
 void Driver::removeTrackFromBlock(int index)

@@ -82,7 +82,7 @@ std::optional<int>     FileSysOp::nextBlockID(const Queue& queue, char identifie
     return newID;
 }
 
-void    FileSysOp::bringInFile(const fs::path& input) const
+std::optional<std::string>    FileSysOp::bringInFile(const fs::path& input) const
 {
     /*This function's name obfuscates its real purpose, which is copy file.
     This name was chosen deliberately however, to avoid a visual naming conflict
@@ -91,7 +91,7 @@ void    FileSysOp::bringInFile(const fs::path& input) const
     if (!fileHash.has_value())
     {
         driver.pushMessage("Hashing failed! Could not copy file.");
-        return;
+        return std::nullopt;
     }
     std::string workingHash = fileHash.value();
     std::optional<std::string> prefix;
@@ -112,24 +112,24 @@ void    FileSysOp::bringInFile(const fs::path& input) const
             if (result)
             {
                 driver.pushMessage("Copy successful!");
-                return;
+                return dest;
             }
             else
             {
                 driver.pushMessage("Copy failed for error: runtime copy error");
-                return;
+                return std::nullopt;
             }
         }
         else
         {
             driver.pushMessage("Copy failed for error: prefix has no value");
-            return;
+            return std::nullopt;
         }
     }
     catch (const std::runtime_error& e)
     {
         driver.pushMessage(e.what());
-        return;
+        return std::nullopt;
     }
 }
 
