@@ -149,15 +149,33 @@ std::thread Driver::startPerform()
 void Driver::addToActiveBlock(const fs::path& inputPath)
 {
     Block::Track track;
+    track.filepath = inputPath;
     if (activeBlockFile.empty() || !activeProject.has_value())
         return;
 
-    auto w_path = fs::canonical(inputPath); //fs::path
-    auto v_hashes = serveContentHashes(); //std::vector
-    auto w_hash = hashes::getFileHash(inputPath); //std::string
+    fs::path w_path;
+    try
+    {
+        w_path     = fs::canonical(inputPath); //fs::path
+    }
+    catch (const std::exception& ex)
+    {
+        pushMessage("Canonical path for " + std::string(inputPath) + " threw exception:");
+        pushMessage(ex.what());
+        return;
+    }
 
+    auto v_hashes   = serveContentHashes(); //std::vector
+    auto result     = hashes::getFileHash(inputPath); //std::optional<string>
+    if (!result.has_value())
+    {
+        pushMessage("Hashing failed! Could not copy file.");
+        return;
+    }
+
+    auto w_hash = result.value(); //std::string
     std::optional<int> pos;
-    for (std::string h : v_hashes)
+    for (const std::string& h : v_hashes)
     {
         if (h == w_hash)
         {
@@ -167,14 +185,23 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
     }
 
     if (!pos.has_value())
-    {
-        track.outputPath = systemAgent.bringInFile(inputPath).value();
+    {   auto file           = systemAgent.bringInFile(w_path, w_hash);
+        if (file.has_value())
+            track.outputPath = file.value(); 
     }
     else
     {
-        std::string injectPath  = activeProject.value().media/projectMediaAssets.value()[pos.value()].filename;
-        fs::path    shot        = injectPath;
-        track.outputPath        = systemAgent.bringInFile(injectPath).value();
+        std::string e_path  = std::string(projectMediaAssets.value()[pos.value()].filename);
+        std::string out     = "media/";
+
+        if (e_path.substr(0, 6) == out)
+        {
+            track.outputPath = projectMediaAssets.value()[pos.value()].filename;
+        }
+        else
+        {
+            track.outputPath = out + projectMediaAssets.value()[pos.value()].filename;
+        }
     }
 
     xmlio.getBlock().allTracks.push_back(track);
@@ -183,7 +210,7 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
     mediaAssetSeed seed;
     seed.mediaSource = track.filepath;
     seed.strippedFilename = track.filepath.stem();
-    seed.contentHash = w_hash.value();
+    seed.contentHash = w_hash;
     seed.filename = track.outputPath;
 }
 
@@ -247,11 +274,11 @@ void Driver::publicTrigger()
     }
 }
 
-std::vector<std::string> Driver::serveContentHashes()
+std::vector<std::string> Driver::serveContentHashes() const
 {
     assert(projectMediaAssets.has_value());
     std::vector<std::string> contentHashes;
-    for (mediaAssetSeed m : projectMediaAssets.value())
+    for (const mediaAssetSeed& m : projectMediaAssets.value())
     {
         contentHashes.push_back(m.contentHash);
     }

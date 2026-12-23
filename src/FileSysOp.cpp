@@ -82,18 +82,12 @@ std::optional<int>     FileSysOp::nextBlockID(const Queue& queue, char identifie
     return newID;
 }
 
-std::optional<std::string>    FileSysOp::bringInFile(const fs::path& input) const
+std::optional<std::string>    FileSysOp::bringInFile(const fs::path& input, const std::string hashValue) const
 {
     /*This function's name obfuscates its real purpose, which is copy file.
     This name was chosen deliberately however, to avoid a visual naming conflict
     with std::filesystem::copy_file.*/
-    auto fileHash = hashes::getFileHash(input);
-    if (!fileHash.has_value())
-    {
-        driver.pushMessage("Hashing failed! Could not copy file.");
-        return std::nullopt;
-    }
-    std::string workingHash = fileHash.value();
+    std::string workingHash = hashValue;
     std::optional<std::string> prefix;
     auto hashCollection = driver.serveContentHashes();
     if (hashCollection.empty())
@@ -108,11 +102,15 @@ std::optional<std::string>    FileSysOp::bringInFile(const fs::path& input) cons
             std::string dest = std::string(
                     origin/"media"/prefix.value()
                     ) + input.extension().string();
+            std::string r_dest = std::string(
+                    "media/"+prefix.value()
+                    ) + input.extension().string();
+
             bool result = fs::copy_file(input, dest);
             if (result)
             {
                 driver.pushMessage("Copy successful!");
-                return dest;
+                return r_dest;
             }
             else
             {

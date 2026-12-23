@@ -44,7 +44,7 @@ class Driver
         std::atomic<bool>    qFinished = true;
         Mode        getMode() const;
         std::deque<msgData> messageDeck;
-        std::vector<std::string> serveContentHashes();
+        std::vector<std::string> serveContentHashes() const;
         void        pushMessage(const std::string& message);
         void        destroy();
         ~Driver();
