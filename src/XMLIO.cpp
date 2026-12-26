@@ -120,6 +120,7 @@ bool XMLIO::readBlock(const fs::path& filepath)
             Block::Track track;
             track.filepath      = textGetter(checkForElement(track_element, "filepath"));
             track.volume        = std::stof(textGetter(checkForElement(track_element, "volume")));
+            track.outputPath    = textGetter(checkForElement(track_element, "output_filepath"));
             localBlock.allTracks.push_back(track);
             track_element = track_element->NextSiblingElement("track");
         }
@@ -266,17 +267,19 @@ std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildBlock()
         auto* track_element =   doc->NewElement("track");
         auto* filepath_element =doc->NewElement("filepath");
         auto* volume_element =  doc->NewElement("volume");
-        //auto* output_element =    doc->NewElement("output_filepath");
+        auto* output_element =  doc->NewElement("output_filepath");
         
         auto track_label    = track.filepath.c_str();
-        auto volume_label   = std::to_string(track.volume).c_str();
+        auto volume_label   = std::to_string(track.volume);
+        auto output_label   = track.outputPath.c_str();
 
         filepath_element->SetText(track_label);
-        volume_element->SetText(volume_label);
-        //output_element    = this logic will be created later.
+        volume_element->SetText(volume_label.c_str());
+        output_element->SetText(output_label);
 
-        track_element->InsertEndChild(volume_element);
         track_element->InsertEndChild(filepath_element);
+        track_element->InsertEndChild(volume_element);
+        track_element->InsertEndChild(output_element);
         block_element->InsertEndChild(track_element);
     }
     doc->InsertEndChild(block_element);
