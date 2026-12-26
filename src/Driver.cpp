@@ -187,7 +187,20 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
     if (!pos.has_value())
     {   auto file           = systemAgent.bringInFile(w_path, w_hash);
         if (file.has_value())
+        {
             track.outputPath = file.value(); 
+            
+            mediaAssetSeed seed;
+            seed.mediaSource = w_path;
+            seed.strippedFilename = track.filepath.stem();
+            seed.contentHash = w_hash;
+            seed.filename = track.outputPath;
+     
+            projectMediaAssets.value().push_back(seed);
+            xmlio.writeMediaManifest(activeProject.value().mediaManifest, projectMediaAssets.value());
+        }
+        else
+            return;
     }
     else
     {
@@ -207,11 +220,6 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
     xmlio.getBlock().allTracks.push_back(track);
     xmlio.writeBlock(activeBlockFile);
 
-    mediaAssetSeed seed;
-    seed.mediaSource = track.filepath;
-    seed.strippedFilename = track.filepath.stem();
-    seed.contentHash = w_hash;
-    seed.filename = track.outputPath;
 }
 
 void Driver::removeTrackFromBlock(int index)
