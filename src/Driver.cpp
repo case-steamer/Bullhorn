@@ -121,7 +121,7 @@ std::thread Driver::startPerform()
                     {
                         break;
                     }
-                    audioPlayer.playTrack(track.filepath, track.volume);
+                    audioPlayer.playTrack(activeProject->homeDir/track.outputPath, track.volume);
                 }
             }
         }
@@ -238,6 +238,11 @@ void Driver::removeBlockFromQueue()
 
 void Driver::resetProject(const Project& p)
 {
+    if (current_mode == PERFORM)
+    {
+        destroy();
+        audioPlayer.engage();
+    }
     activeProject.emplace(p);
     projectMediaAssets.emplace();
     activeBlockFile.clear();
