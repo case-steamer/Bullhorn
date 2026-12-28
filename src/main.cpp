@@ -1,5 +1,5 @@
 /*
-Bullhorn version 0.0
+Bullhorn version 0.5
 Produced by James Haining
 
     Bullhorn is meant to be a simple software for small event organizers to be 
