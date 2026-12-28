@@ -36,7 +36,6 @@ std::string hashes::getMachineHash()
     {
         SHA256 m_hash;
         return m_hash(o_id.value());
-        //return m_hash;
     }
     else
         return "System unknown!";
@@ -57,9 +56,9 @@ std::optional<std::string> os::getMachineId()
          );
     if (res == 0)
     {
-        if (value.empty())
+        std::string id = value;
+        if (!id.empty())
         {
-            std::string id = value;
             return id;
         }
     }
