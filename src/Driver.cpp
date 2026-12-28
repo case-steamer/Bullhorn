@@ -150,6 +150,7 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
     Block::Track track;
     track.filepath = inputPath;
     if (activeBlockFile.empty() || !activeProject.has_value())
+        pushMessage("There is no block selected.")
         return;
 
     fs::path w_path;
@@ -191,6 +192,7 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
             
             mediaAssetSeed seed;
             seed.mediaSource = w_path;
+            seed.machineHash = this->machineHash;
             seed.strippedFilename = track.filepath.stem();
             seed.contentHash = w_hash;
             seed.filename = track.outputPath;
