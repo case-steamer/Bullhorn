@@ -20,6 +20,7 @@ class FileSysOp
         bool isValid(const fs::path& input, const Queue& queue) const;
         bool isValidBlockName(const fs::path& input, char identifier) const;
         std::optional<int>  nextBlockID(const Queue& queue, char identifier) const;
+        std::optional<std::string> bringInFile(const fs::path& input, const std::string hashValue) const;
         void deleteFile(const fs::path& input);
         std::optional<Project> createNewProject(const fs::path& root) const;
         std::optional<Project> loadProject(const fs::path& root) const;
@@ -27,5 +28,7 @@ class FileSysOp
 
     private:
         Driver& driver;
+        static constexpr int minPrefixLength = 6;
         fs::path mediaPath;
+        std::optional<std::string> determineAssetPrefix(const std::string& contentHash) const;
 };

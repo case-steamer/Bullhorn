@@ -11,6 +11,7 @@
 #include <optional>
 #include <atomic>
 
+#include "standalones.h"
 #include "TimeParser.h"
 #include "FileSysOp.h"
 #include "AudioPlayer.h"
@@ -29,6 +30,7 @@ class Driver
         FileSysOp   systemAgent;
         AudioPlayer audioPlayer;
         TimeParser  parser;
+        const std::string machineHash = hashes::getMachineHash();
         void        publicTrigger();
         std::thread startPerform();
         void        refreshQueue();
@@ -44,6 +46,7 @@ class Driver
         std::atomic<bool>    qFinished = true;
         Mode        getMode() const;
         std::deque<msgData> messageDeck;
+        std::vector<std::string> serveContentHashes() const;
         void        pushMessage(const std::string& message);
         void        destroy();
         ~Driver();

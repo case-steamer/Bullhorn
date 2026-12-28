@@ -130,15 +130,10 @@ void Toolbar::render()
                     if (p)
                     {
                         driver.resetProject(*p);
-                        const auto readValue = driver.xmlio.readQueue(driver.activeProject->queue);
-                        if (readValue == XMLIO::Statii::FAILED)
+                        driver.projectMediaAssets = driver.xmlio.readMediaManifest(driver.activeProject->mediaManifest);
+                        if (!driver.projectMediaAssets.has_value())
                         {
-                            driver.pushMessage("Could not read Queue! File Corrupted!");
-                            driver.activeProject.reset();
-                        }
-                        else if (readValue == XMLIO::Statii::PARTIAL)
-                        {
-                            for (const auto& f : driver.xmlio.failureCodes)
+                            for (const auto& f : driver.xmlio.manifestFailures)
                             {
                                 std::string msg;
                                 if (f.failurePath)
@@ -151,6 +146,35 @@ void Toolbar::render()
                                     msg = f.message + " failure.";
                                 }
                                 this->driver.pushMessage(msg);
+                            }
+                            driver.activeProject.reset();
+                            driver.projectMediaAssets.reset();
+                        }
+                        if (driver.activeProject.has_value())
+                        {
+                            const auto readValue = driver.xmlio.readQueue(driver.activeProject->queue);
+                            if (readValue == XMLIO::Statii::FAILED)
+                            {
+                                driver.pushMessage("Could not read Queue! File Corrupted!");
+                                driver.activeProject.reset();
+                                driver.projectMediaAssets.reset();
+                            }
+                            else if (readValue == XMLIO::Statii::PARTIAL)
+                            {
+                                for (const auto& f : driver.xmlio.failureCodes)
+                                {
+                                    std::string msg;
+                                    if (f.failurePath)
+                                    {
+                                        const auto fPath = std::string(f.failurePath.value());
+                                        msg = f.message + " failed at " + fPath + ".";
+                                    }
+                                    else
+                                    {
+                                        msg = f.message + " failure.";
+                                    }
+                                    this->driver.pushMessage(msg);
+                                }
                             }
                         }
                     }
@@ -205,6 +229,11 @@ void Toolbar::render()
                         {
                             const auto p = nuProjectBrowser.lastSelected/nuProjectContents;
                             driver.resetProject(p);
+                            driver.xmlio.writeMediaManifest(
+                                    driver.activeProject->mediaManifest, 
+                                    driver.projectMediaAssets.value()
+                                    );
+                            driver.projectMediaAssets = driver.xmlio.readMediaManifest(driver.activeProject->mediaManifest);
                             driver.xmlio.initQueue();
                             driver.xmlio.writeQueue(driver.activeProject->queue);
                             driver.xmlio.readQueue(driver.activeProject->queue);

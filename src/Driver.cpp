@@ -1,6 +1,7 @@
 #include "TimeParser.h"
 #include "Driver.h"
 
+#include <cassert>
 #include <thread>
 #include <chrono>
 #include <iostream>
@@ -119,7 +120,7 @@ std::thread Driver::startPerform()
                     {
                         break;
                     }
-                    audioPlayer.playTrack(track.filepath, track.volume);
+                    audioPlayer.playTrack(activeProject->homeDir/track.outputPath, track.volume);
                 }
             }
         }
@@ -144,14 +145,84 @@ std::thread Driver::startPerform()
     return      returnThread;
 }
 
-void Driver::addToActiveBlock(const fs::path& path)
+void Driver::addToActiveBlock(const fs::path& inputPath)
 {
-    if (activeBlockFile.empty())
-        return;
     Block::Track track;
-    track.filepath = path;
+    track.filepath = inputPath;
+    if (activeBlockFile.empty() || !activeProject.has_value())
+    {
+        pushMessage("There is no block selected.");
+        return;
+    }
+
+    fs::path w_path;
+    try
+    {
+        w_path     = fs::canonical(inputPath); //fs::path
+    }
+    catch (const std::exception& ex)
+    {
+        pushMessage("Canonical path for " + std::string(inputPath) + " threw exception:");
+        pushMessage(ex.what());
+        return;
+    }
+
+    auto v_hashes   = serveContentHashes(); //std::vector
+    auto result     = hashes::getFileHash(inputPath); //std::optional<string>
+    if (!result.has_value())
+    {
+        pushMessage("Hashing failed! Could not copy file.");
+        return;
+    }
+
+    auto w_hash = result.value(); //std::string
+    std::optional<int> pos;
+    for (const std::string& h : v_hashes)
+    {
+        if (h == w_hash)
+        {
+            pos.emplace(&h - v_hashes.data());
+            break;
+        }
+    }
+
+    if (!pos.has_value())
+    {   auto file           = systemAgent.bringInFile(w_path, w_hash);
+        if (file.has_value())
+        {
+            track.outputPath = file.value(); 
+            
+            mediaAssetSeed seed;
+            seed.mediaSource = w_path;
+            seed.machineHash = this->machineHash;
+            seed.strippedFilename = track.filepath.stem();
+            seed.contentHash = w_hash;
+            seed.filename = track.outputPath;
+     
+            projectMediaAssets.value().push_back(seed);
+            xmlio.writeMediaManifest(activeProject.value().mediaManifest, projectMediaAssets.value());
+        }
+        else
+            return;
+    }
+    else
+    {
+        std::string e_path  = std::string(projectMediaAssets.value()[pos.value()].filename);
+        std::string out     = "media/";
+
+        if (e_path.substr(0, 6) == out)
+        {
+            track.outputPath = projectMediaAssets.value()[pos.value()].filename;
+        }
+        else
+        {
+            track.outputPath = out + projectMediaAssets.value()[pos.value()].filename;
+        }
+    }
+
     xmlio.getBlock().allTracks.push_back(track);
     xmlio.writeBlock(activeBlockFile);
+
 }
 
 void Driver::removeTrackFromBlock(int index)
@@ -170,7 +241,13 @@ void Driver::removeBlockFromQueue()
 
 void Driver::resetProject(const Project& p)
 {
+    if (current_mode == PERFORM)
+    {
+        destroy();
+        audioPlayer.engage();
+    }
     activeProject.emplace(p);
+    projectMediaAssets.emplace();
     activeBlockFile.clear();
 }
 
@@ -211,6 +288,17 @@ void Driver::publicTrigger()
     {
         pushMessage("No queue file loaded!");
     }
+}
+
+std::vector<std::string> Driver::serveContentHashes() const
+{
+    assert(projectMediaAssets.has_value());
+    std::vector<std::string> contentHashes;
+    for (const mediaAssetSeed& m : projectMediaAssets.value())
+    {
+        contentHashes.push_back(m.contentHash);
+    }
+    return contentHashes;
 }
 
 void Driver::pushMessage(const std::string& message)
