@@ -36,7 +36,7 @@ class XMLIO
                 const std::vector<mediaAssetSeed>& driverDotProjectMediaAssetsValueOf
                 ) const;
         std::unique_ptr<tinyxml2::XMLDocument> buildBlock();
-        std::unique_ptr<tinyxml2::XMLDocument> buildQueue();
+        std::unique_ptr<tinyxml2::XMLDocument> buildQueue(const fs::path& filepath);
         void        setTime(int hour, int minute);
         void        addData(const fs::path& filepath);
         void        addBlock(const Queue::BlockEntry& entry);

@@ -144,6 +144,7 @@ XMLIO::Statii XMLIO::readQueue(const fs::path& filepath)
      * the caller needs to grab every message from failureCodes,
      * and driver.pushMessage each constructed message.
      */
+    auto p_path = filepath.parent_path();
     failureCodes.clear();
     Statii flag = FAILED; //FAILED is the default; must be switched for program to advance.
     Queue localQueue;
@@ -168,7 +169,7 @@ XMLIO::Statii XMLIO::readQueue(const fs::path& filepath)
                 const char* behavior = block_entry->Attribute("behavior");
      
                 Queue::BlockEntry entry;
-                entry.filepath = textGetter(path_element);
+                entry.filepath = p_path/textGetter(path_element);
                 if (readBlock(entry.filepath))
                 {
                     entry.block         = block;
@@ -286,7 +287,7 @@ std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildBlock()
     return doc;
 }
 
-std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildQueue()
+std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildQueue(const fs::path& filepath)
 {
     auto    doc             = std::make_unique<tinyxml2::XMLDocument>();
     auto*   queue_element   = doc->NewElement("queue");
@@ -295,7 +296,8 @@ std::unique_ptr<tinyxml2::XMLDocument> XMLIO::buildQueue()
         auto* block_entry = doc->NewElement("block");
         auto* filepath_element=doc->NewElement("filepath");
 
-        filepath_element->SetText(block.filepath.c_str());
+        auto r_path = block.filepath.lexically_relative(filepath);
+        filepath_element->SetText(r_path.c_str());
         block_entry->SetAttribute("behavior", block.isOverride ? "override" : "wait");
 
         block_entry->InsertEndChild(filepath_element);
@@ -347,7 +349,7 @@ void XMLIO::writeBlock(const fs::path& filepath)
 
 void XMLIO::writeQueue(const fs::path& filepath)
 {
-    auto doc_to_write = buildQueue();
+    auto doc_to_write = buildQueue(filepath.parent_path());
     doc_to_write->SaveFile(filepath.c_str());
 }
 

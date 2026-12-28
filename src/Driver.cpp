@@ -150,7 +150,7 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
     Block::Track track;
     track.filepath = inputPath;
     if (activeBlockFile.empty() || !activeProject.has_value())
-        pushMessage("There is no block selected.")
+        pushMessage("There is no block selected.");
         return;
 
     fs::path w_path;
