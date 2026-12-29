@@ -167,7 +167,6 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
         return;
     }
 
-    auto v_hashes   = serveContentHashes(); //std::vector
     auto result     = hashes::getFileHash(inputPath); //std::optional<string>
     if (!result.has_value())
     {
@@ -175,48 +174,48 @@ void Driver::addToActiveBlock(const fs::path& inputPath)
         return;
     }
 
-    auto w_hash = result.value(); //std::string
-    std::optional<int> pos;
-    for (const std::string& h : v_hashes)
+    const auto w_hash = result.value(); //std::string
+    const mediaAssetSeed* pos = nullptr;
+
+    for (mediaAssetSeed& s : projectMediaAssets.value())
     {
-        if (h == w_hash)
+        if (w_hash == s.contentHash)
         {
-            pos.emplace(&h - v_hashes.data());
+            pos = &s;
             break;
         }
     }
 
-    if (!pos.has_value())
+    if (!pos)
     {   auto file           = systemAgent.bringInFile(w_path, w_hash);
-        if (file.has_value())
-        {
-            track.outputPath = file.value(); 
-            
-            mediaAssetSeed seed;
-            seed.mediaSource = w_path;
-            seed.machineHash = this->machineHash;
-            seed.strippedFilename = track.filepath.stem();
-            seed.contentHash = w_hash;
-            seed.filename = track.outputPath;
-     
-            projectMediaAssets.value().push_back(seed);
-            xmlio.writeMediaManifest(activeProject.value().mediaManifest, projectMediaAssets.value());
-        }
-        else
+
+        if (!file.has_value())
             return;
+
+        track.outputPath = file.value(); 
+         
+        mediaAssetSeed seed;
+        seed.mediaSource = w_path;
+        seed.machineHash = this->machineHash;
+        seed.strippedFilename = track.filepath.stem();
+        seed.contentHash = w_hash;
+        seed.filename = track.outputPath;
+ 
+        projectMediaAssets.value().push_back(seed);
+        xmlio.writeMediaManifest(activeProject.value().mediaManifest, projectMediaAssets.value());
     }
     else
     {
-        std::string e_path  = std::string(projectMediaAssets.value()[pos.value()].filename);
-        std::string out     = "media/";
+        const std::string e_path = pos->filename;
+        const std::string out     = "media/";
 
         if (e_path.substr(0, 6) == out)
         {
-            track.outputPath = projectMediaAssets.value()[pos.value()].filename;
+            track.outputPath = pos->filename;
         }
         else
         {
-            track.outputPath = out + projectMediaAssets.value()[pos.value()].filename;
+            track.outputPath = out + pos->filename;
         }
     }
 
